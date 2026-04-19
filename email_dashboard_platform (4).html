@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InboxIQ — Smart Email Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0f0f13;--bg2:#16161d;--bg3:#1e1e28;--bg4:#252533;
+  --border:#2e2e40;--border2:#3a3a52;
+  --text:#e8e8f0;--text2:#9898b0;--text3:#5a5a72;
+  --blue:#4f8ef7;--blue-d:#1a3a7a;--blue-l:#d0e3ff;
+  --teal:#2dd4bf;--teal-d:#0d4a42;--teal-l:#ccfbf1;
+  --amber:#f59e0b;--amber-d:#4a2d00;--amber-l:#fef3c7;
+  --red:#f87171;--red-d:#4a1010;--red-l:#fee2e2;
+  --purple:#a78bfa;--purple-d:#2d1a5a;--purple-l:#ede9fe;
+  --coral:#fb923c;--coral-d:#4a1a00;--coral-l:#ffedd5;
+  --green:#4ade80;--green-d:#0a2e18;--green-l:#dcfce7;
+  --radius:12px;--radius-sm:8px;
+  --font:'DM Sans',sans-serif;--mono:'DM Mono',monospace;
+}
+.light-mode{
+  --bg:#f5f5fa;--bg2:#ffffff;--bg3:#ececf4;--bg4:#e0e0ec;
+  --border:#d8d8e8;--border2:#c8c8dc;
+  --text:#1a1a2e;--text2:#5a5a7a;--text3:#9898b0;
+  --blue:#2563eb;--blue-d:#dbeafe;--blue-l:#1e40af;
+  --teal:#0d9488;--teal-d:#ccfbf1;--teal-l:#0f766e;
+  --amber:#d97706;--amber-d:#fef3c7;--amber-l:#92400e;
+  --red:#dc2626;--red-d:#fee2e2;--red-l:#991b1b;
+  --purple:#7c3aed;--purple-d:#ede9fe;--purple-l:#4c1d95;
+  --coral:#ea580c;--coral-d:#ffedd5;--coral-l:#7c2d12;
+  --green:#16a34a;--green-d:#dcfce7;--green-l:#14532d;
+}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;line-height:1.6;transition:background .3s,color .3s}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+#app{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+
+#topbar{
+  background:var(--bg2);border-bottom:1px solid var(--border);
+  height:56px;display:flex;align-items:center;padding:0 20px;gap:16px;
+  flex-shrink:0;position:relative;z-index:200;
+}
+.logo{font-size:15px;font-weight:600;letter-spacing:-.3px;display:flex;align-items:center;gap:8px;color:var(--text)}
+.logo-icon{width:28px;height:28px;background:linear-gradient(135deg,var(--blue),var(--purple));border-radius:8px;display:flex;align-items:center;justify-content:center}
+.logo-icon svg{width:14px;height:14px;fill:white}
+.search-bar{
+  flex:1;max-width:360px;height:34px;
+  background:var(--bg3);border:1px solid var(--border);border-radius:8px;
+  display:flex;align-items:center;gap:8px;padding:0 12px;cursor:text;
+  color:var(--text3);font-size:13px;font-family:var(--font);
+}
+.search-bar input{background:none;border:none;outline:none;color:var(--text);font-size:13px;font-family:var(--font);flex:1}
+.search-bar input::placeholder{color:var(--text3)}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.icon-btn{
+  width:34px;height:34px;border-radius:8px;
+  background:var(--bg3);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  color:var(--text2);transition:all .15s;font-size:16px;
+}
+.icon-btn:hover{background:var(--bg4);color:var(--text);border-color:var(--border2)}
+.connect-btn-top{
+  height:34px;padding:0 14px;background:var(--blue);color:#fff;
+  border:none;border-radius:8px;font-size:12px;font-weight:500;
+  cursor:pointer;font-family:var(--font);display:flex;align-items:center;gap:6px;
+  transition:opacity .15s;
+}
+.connect-btn-top:hover{opacity:.88}
+.avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--purple));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#fff;cursor:pointer;flex-shrink:0}
+.notif-dot{position:relative}
+.notif-dot::after{content:'';position:absolute;top:6px;right:6px;width:6px;height:6px;background:var(--red);border-radius:50%;border:2px solid var(--bg2)}
+
+#layout{display:flex;flex:1;overflow:hidden}
+
+#sidebar{
+  width:220px;background:var(--bg2);border-right:1px solid var(--border);
+  padding:12px 0;display:flex;flex-direction:column;flex-shrink:0;
+  overflow-y:auto;
+}
+.sidebar-section{margin-bottom:4px}
+.sidebar-label{font-size:10px;font-weight:600;letter-spacing:.8px;color:var(--text3);text-transform:uppercase;padding:8px 16px 4px}
+.nav-item{
+  display:flex;align-items:center;gap:9px;padding:8px 16px;
+  cursor:pointer;font-size:13px;color:var(--text2);
+  transition:all .12s;position:relative;border-radius:0;user-select:none;
+}
+.nav-item:hover{background:var(--bg3);color:var(--text)}
+.nav-item.active{background:var(--bg3);color:var(--text);font-weight:500}
+.nav-item.active::after{content:'';position:absolute;left:0;top:6px;bottom:6px;width:3px;background:var(--blue);border-radius:0 3px 3px 0}
+.nav-icon{width:18px;height:18px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0}
+.nav-badge{margin-left:auto;font-size:10px;font-weight:600;padding:2px 6px;border-radius:10px;min-width:20px;text-align:center}
+.sidebar-footer{margin-top:auto;padding:12px 16px;border-top:1px solid var(--border)}
+.account-row{display:flex;align-items:center;gap:8px;padding:8px;border-radius:8px;background:var(--bg3);border:1px solid var(--border)}
+.account-dot{width:8px;height:8px;border-radius:50%;background:var(--green);flex-shrink:0}
+.account-info{flex:1;min-width:0}
+.account-email{font-size:11px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.account-status{font-size:10px;color:var(--teal)}
+
+#main{flex:1;overflow-y:auto;padding:24px}
+.page-header{margin-bottom:20px}
+.page-title{font-size:20px;font-weight:600;color:var(--text);margin-bottom:2px}
+.page-sub{font-size:13px;color:var(--text2)}
+
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--accent,var(--blue))}
+.stat-label{font-size:11px;color:var(--text3);margin-bottom:6px;font-weight:500;text-transform:uppercase;letter-spacing:.4px}
+.stat-num{font-size:24px;font-weight:600;color:var(--text);font-family:var(--mono)}
+.stat-sub{font-size:11px;color:var(--text2);margin-top:3px}
+
+.panels-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
+.panel{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.panel-hd{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border)}
+.panel-title{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:var(--text)}
+.panel-tag{font-size:10px;font-weight:600;padding:3px 8px;border-radius:6px}
+.view-all{font-size:11px;color:var(--blue);cursor:pointer;padding:3px 6px;border-radius:4px;transition:background .1s}
+.view-all:hover{background:var(--blue-d)}
+
+.email-row{
+  display:flex;align-items:center;gap:10px;padding:10px 16px;
+  border-bottom:1px solid var(--border);cursor:pointer;transition:background .1s;
+}
+.email-row:last-child{border-bottom:none}
+.email-row:hover{background:var(--bg3)}
+.email-avatar{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0}
+.email-body{flex:1;min-width:0}
+.email-from{font-size:12px;font-weight:500;color:var(--text);margin-bottom:1px}
+.email-subject{font-size:11px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.email-meta{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex-shrink:0}
+.email-time{font-size:10px;color:var(--text3)}
+.unread-pip{width:6px;height:6px;background:var(--blue);border-radius:50%}
+
+.chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
+.chart-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+.chart-title{font-size:13px;font-weight:500;color:var(--text);margin-bottom:4px}
+.chart-sub{font-size:11px;color:var(--text2);margin-bottom:12px}
+
+.spam-grid{display:grid;grid-template-columns:repeat(3,1fr)}
+.spam-item{padding:14px 16px;border-right:1px solid var(--border);border-bottom:1px solid var(--border);transition:background .12s;cursor:pointer}
+.spam-item:nth-child(3n){border-right:none}
+.spam-item:hover{background:var(--bg3)}
+.spam-from{font-size:11px;font-weight:600;color:var(--text);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spam-subj{font-size:11px;color:var(--text2);margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.risk-row{display:flex;justify-content:space-between;font-size:10px;color:var(--text3);margin-bottom:3px}
+.risk-bar-bg{height:3px;background:var(--bg4);border-radius:2px;overflow:hidden;margin-bottom:5px}
+.risk-fill{height:3px;border-radius:2px;transition:width .5s}
+.spam-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.stag{font-size:9px;font-weight:600;padding:2px 6px;border-radius:4px;text-transform:uppercase;letter-spacing:.3px}
+.impact-row{font-size:10px;margin-top:5px;font-weight:500}
+
+.dl-row{
+  display:flex;align-items:center;gap:12px;padding:12px 16px;
+  border-bottom:1px solid var(--border);cursor:pointer;transition:background .12s;
+}
+.dl-row:last-child{border-bottom:none}
+.dl-row:hover{background:var(--bg3)}
+.dl-days{width:44px;height:44px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0}
+.dl-num{font-size:16px;font-weight:700;font-family:var(--mono);line-height:1}
+.dl-unit{font-size:8px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;opacity:.8}
+.dl-body{flex:1}
+.dl-title{font-size:13px;font-weight:500;color:var(--text);margin-bottom:2px}
+.dl-src{font-size:11px;color:var(--text2)}
+.dl-badge{font-size:10px;font-weight:600;padding:4px 10px;border-radius:20px}
+
+.ai-box{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:18px}
+.ai-box-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.ai-box-sub{font-size:12px;color:var(--text2);margin-bottom:14px}
+.ai-textarea{
+  flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:8px;
+  padding:10px 12px;color:var(--text);font-size:12px;font-family:var(--font);
+  resize:vertical;min-height:80px;outline:none;transition:border .15s;width:100%;
+}
+.ai-textarea:focus{border-color:var(--blue)}
+.ai-btn{
+  padding:0 18px;background:var(--blue);color:#fff;border:none;border-radius:8px;
+  font-size:12px;font-weight:500;cursor:pointer;font-family:var(--font);
+  height:36px;white-space:nowrap;transition:opacity .15s;
+  display:inline-flex;align-items:center;gap:6px;
+}
+.ai-btn:hover{opacity:.88}
+.ai-btn:disabled{opacity:.5;cursor:not-allowed}
+.ai-result{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:12px 14px;font-size:12px;color:var(--text2);min-height:48px;font-family:var(--mono);line-height:1.7;white-space:pre-wrap}
+
+.oauth-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:18px}
+.oauth-title{font-size:14px;font-weight:600;color:var(--text);margin-bottom:4px}
+.oauth-sub{font-size:12px;color:var(--text2);margin-bottom:16px}
+.provider-row{display:flex;gap:10px;flex-wrap:wrap}
+.provider-btn{
+  display:flex;align-items:center;gap:8px;padding:8px 16px;
+  background:var(--bg3);border:1px solid var(--border);border-radius:8px;
+  cursor:pointer;font-size:12px;color:var(--text);font-family:var(--font);
+  transition:all .15s;font-weight:500;
+}
+.provider-btn:hover{background:var(--bg4);border-color:var(--border2)}
+.provider-btn.connected{border-color:var(--teal);color:var(--teal)}
+.provider-icon{width:20px;height:20px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:12px}
+
+#toast{
+  position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(80px);
+  background:var(--bg4);border:1px solid var(--border2);color:var(--text);
+  padding:12px 20px;border-radius:24px;font-size:13px;
+  display:flex;align-items:center;gap:10px;z-index:9999;
+  transition:transform .3s cubic-bezier(.34,1.56,.64,1),opacity .3s;
+  opacity:0;box-shadow:0 8px 32px rgba(0,0,0,.4);white-space:nowrap;
+}
+#toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:10px;font-size:11px;color:var(--text2)}
+.legend-item{display:flex;align-items:center;gap:5px}
+.legend-dot{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+
+.dark-toggle{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text2)}
+.toggle{width:36px;height:20px;background:var(--bg4);border-radius:10px;position:relative;cursor:pointer;border:1px solid var(--border);transition:background .2s}
+.toggle.on{background:var(--blue)}
+.toggle-knob{position:absolute;top:2px;left:2px;width:14px;height:14px;background:#fff;border-radius:50%;transition:left .2s}
+.toggle.on .toggle-knob{left:18px}
+
+.full-panel{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:18px}
+.sound-pulse{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 1.5s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+
+.loading{display:inline-flex;gap:3px;align-items:center}
+.loading span{width:5px;height:5px;border-radius:50%;background:var(--blue);animation:ld .8s ease-in-out infinite}
+.loading span:nth-child(2){animation-delay:.15s}
+.loading span:nth-child(3){animation-delay:.3s}
+@keyframes ld{0%,80%,100%{opacity:.2;transform:scale(.8)}40%{opacity:1;transform:scale(1)}}
+
+.scrollable-email-list{max-height:280px;overflow-y:auto}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="topbar">
+  <div class="logo">
+    <div class="logo-icon"><svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg></div>
+    InboxIQ
+  </div>
+  <div class="search-bar">
+    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" placeholder="Search emails, senders, subjects..." id="search-input" oninput="handleSearch(this.value)">
+  </div>
+  <div class="topbar-right">
+    <div class="dark-toggle">
+      <span style="font-size:14px">☀️</span>
+      <div class="toggle on" id="dark-toggle" onclick="toggleDark()"><div class="toggle-knob"></div></div>
+      <span style="font-size:14px">🌙</span>
+    </div>
+    <div class="icon-btn notif-dot" onclick="switchTab('deadlines')" title="Deadline alerts">🔔</div>
+    <button class="connect-btn-top" onclick="showOAuth()">+ Connect account</button>
+    <div class="avatar">AR</div>
+  </div>
+</div>
+<div id="layout">
+  <div id="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Inbox panels</div>
+      <div class="nav-item active" data-tab="overview" onclick="switchTab('overview')">
+        <div class="nav-icon" style="background:#1a3a7a;color:#4f8ef7">⊟</div> Overview
+        <span class="nav-badge" style="background:#1a3a7a;color:#4f8ef7">47</span>
+      </div>
+      <div class="nav-item" data-tab="academy" onclick="switchTab('academy')">
+        <div class="nav-icon" style="background:#0d4a42;color:#2dd4bf">🎓</div> Academic
+        <span class="nav-badge" style="background:#0d4a42;color:#2dd4bf">12</span>
+      </div>
+      <div class="nav-item" data-tab="jobs" onclick="switchTab('jobs')">
+        <div class="nav-icon" style="background:#2d1a5a;color:#a78bfa">💼</div> Jobs
+        <span class="nav-badge" style="background:#2d1a5a;color:#a78bfa">8</span>
+      </div>
+      <div class="nav-item" data-tab="personal" onclick="switchTab('personal')">
+        <div class="nav-icon" style="background:#4a1a00;color:#fb923c">👤</div> Personal
+        <span class="nav-badge" style="background:#4a1a00;color:#fb923c">15</span>
+      </div>
+      <div class="nav-item" data-tab="finance" onclick="switchTab('finance')">
+        <div class="nav-icon" style="background:#0a2e18;color:#4ade80">💳</div> Finance
+        <span class="nav-badge" style="background:#0a2e18;color:#4ade80">7</span>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Security</div>
+      <div class="nav-item" data-tab="spam" onclick="switchTab('spam')">
+        <div class="nav-icon" style="background:#4a1010;color:#f87171">🛡</div> Spam Shield
+        <span class="nav-badge" style="background:#4a1010;color:#f87171">12</span>
+      </div>
+      <div class="nav-item" data-tab="classify" onclick="switchTab('classify')">
+        <div class="nav-icon" style="background:#1a3a7a;color:#4f8ef7">✦</div> AI Classifier
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Alerts</div>
+      <div class="nav-item" data-tab="deadlines" onclick="switchTab('deadlines')">
+        <div class="nav-icon" style="background:#4a2d00;color:#f59e0b">⏰</div> Deadlines
+        <span class="nav-badge" style="background:#4a2d00;color:#f59e0b">3</span>
+      </div>
+    </div>
+    <div class="sidebar-footer">
+      <div class="account-row">
+        <div class="account-dot"></div>
+        <div class="account-info">
+          <div class="account-email" id="connected-email">parvinrumi2006@gmail.com</div>
+          <div class="account-status">Connected · syncing</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="main"></div>
+</div>
+</div>
+<div id="toast">
+  <span id="toast-icon">🔔</span>
+  <span id="toast-msg">Alert</span>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+let isDark = true;
+let charts = [];
+let soundEnabled = true;
+let connectedAccounts = ['parvinrumi2006@gmail.com'];
+
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+function getAudio() { if(!audioCtx) audioCtx = new AudioCtx(); return audioCtx; }
+
+function playChime(freq=520, type='sine', dur=.5) {
+  if(!soundEnabled) return;
+  try {
+    const ctx = getAudio();
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.frequency.value = freq; o.type = type;
+    g.gain.setValueAtTime(.3, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + dur);
+    o.start(); o.stop(ctx.currentTime + dur);
+  } catch(e){}
+}
+function playUrgentChime() {
+  setTimeout(()=>playChime(440,'triangle',.3),0);
+  setTimeout(()=>playChime(523,'triangle',.3),200);
+  setTimeout(()=>playChime(659,'triangle',.5),400);
+}
+function playNotifChime() {
+  setTimeout(()=>playChime(800,'sine',.15),0);
+  setTimeout(()=>playChime(1000,'sine',.2),120);
+}
+
+function showToast(msg, icon='🔔', dur=3500) {
+  const t=document.getElementById('toast');
+  document.getElementById('toast-msg').textContent=msg;
+  document.getElementById('toast-icon').textContent=icon;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), dur);
+}
+
+function toggleDark() {
+  isDark = !isDark;
+  document.body.classList.toggle('light-mode', !isDark);
+  const tg = document.getElementById('dark-toggle');
+  if(isDark) tg.classList.add('on'); else tg.classList.remove('on');
+}
+
+function destroyCharts() {
+  charts.forEach(c=>{try{c.destroy()}catch(e){}});
+  charts=[];
+}
+
+function switchTab(tab) {
+  destroyCharts();
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const el = document.querySelector('[data-tab="'+tab+'"]');
+  if(el) el.classList.add('active');
+  const main = document.getElementById('main');
+  main.style.padding = '24px';
+  const renders = {
+    overview: renderOverview, academy: renderAcademy,
+    jobs: renderJobs, personal: renderPersonal, finance: renderFinance,
+    spam: renderSpam, classify: renderClassify, deadlines: renderDeadlines
+  };
+  if(renders[tab]) renders[tab](main);
+}
+
+function showOAuth() {
+  const main = document.getElementById('main');
+  destroyCharts();
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  main.innerHTML = `
+  <div class="page-header"><div class="page-title">Connect your email</div><div class="page-sub">OAuth 2.0 — we never store your password</div></div>
+  <div class="oauth-card">
+    <div class="oauth-title">Email providers</div>
+    <div class="oauth-sub">Connect one or more accounts. Emails sync automatically every 5 minutes.</div>
+    <div class="provider-row">
+      ${[
+        {id:'gmail',icon:'📬',name:'Gmail',domain:'@gmail.com'},
+        {id:'outlook',icon:'📧',name:'Outlook',domain:'@outlook.com'},
+        {id:'yahoo',icon:'📮',name:'Yahoo Mail',domain:'@yahoo.com'},
+        {id:'proton',icon:'🔒',name:'ProtonMail',domain:'@proton.me'},
+      ].map(p=>`
+      <div class="provider-btn ${connectedAccounts.some(a=>a.includes(p.domain.replace('@','')))?'connected':''}" id="btn-${p.id}" onclick="connectProvider('${p.id}','${p.domain}','${p.name}')">
+        <div class="provider-icon">${p.icon}</div>
+        <span>${p.name}</span>
+        ${connectedAccounts.some(a=>a.includes(p.domain.replace('@','')))? '<span style="color:var(--teal);font-size:10px">✓ Connected</span>' : ''}
+      </div>`).join('')}
+    </div>
+  </div>
+  <div class="oauth-card">
+    <div class="oauth-title">Connected accounts</div>
+    <div id="accounts-list"></div>
+  </div>`;
+  renderAccountList();
+}
+
+function renderAccountList() {
+  const el = document.getElementById('accounts-list');
+  if(!el) return;
+  if(!connectedAccounts.length) { el.innerHTML='<div style="color:var(--text2);font-size:12px;padding:8px 0">No accounts connected yet.</div>'; return; }
+  el.innerHTML = connectedAccounts.map((a,i)=>`
+  <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)">
+    <div style="width:8px;height:8px;border-radius:50%;background:var(--green);flex-shrink:0"></div>
+    <span style="font-size:13px;flex:1;font-family:var(--mono)">${a}</span>
+    <span style="font-size:10px;color:var(--teal)">Syncing</span>
+    <span style="font-size:11px;color:var(--red);cursor:pointer;padding:2px 8px;border-radius:4px" onclick="disconnectAccount(${i})">Disconnect</span>
+  </div>`).join('');
+}
+
+function connectProvider(id, domain, name) {
+  const fakeEmail = 'user' + domain;
+  if(connectedAccounts.includes(fakeEmail)) { showToast(name+' already connected', '✓', 2000); return; }
+  showToast('Authenticating with '+name+'...', '🔐', 2000);
+  setTimeout(()=>{
+    connectedAccounts.push(fakeEmail);
+    const btn = document.getElementById('btn-'+id);
+    if(btn) { btn.classList.add('connected'); btn.innerHTML += '<span style="color:var(--teal);font-size:10px">✓ Connected</span>'; }
+    document.getElementById('connected-email').textContent = connectedAccounts[0];
+    renderAccountList();
+    playNotifChime();
+    showToast(name+' connected successfully!', '✅', 3000);
+  }, 1800);
+}
+
+function disconnectAccount(i) {
+  connectedAccounts.splice(i,1);
+  renderAccountList();
+  showToast('Account disconnected', '🔌', 2000);
+}
+
+const allEmails = {
+  academy:[
+    {from:'Google Classroom',subject:'Assignment due: Linear Algebra Problem Set 4',time:'2h',ic:'GC',bg:'#0d4a42',tc:'#2dd4bf',unread:true,body:'Your assignment is due in 2 days.'},
+    {from:'NPTEL',subject:'Week 5 quiz is now live — closes Friday',time:'5h',ic:'NP',bg:'#0d4a42',tc:'#2dd4bf',unread:true,body:'Week 5 quiz is available.'},
+    {from:'Udemy',subject:'Continue learning: Python for Data Science',time:'1d',ic:'UD',bg:'#0d4a42',tc:'#2dd4bf',unread:false,body:'Resume your course.'},
+    {from:'Coursera',subject:'Peer review submission reminder',time:'1d',ic:'CO',bg:'#0d4a42',tc:'#2dd4bf',unread:true,body:'Peer review due in 6 days.'},
+    {from:'Google Classroom',subject:'New material: Machine Learning Week 6',time:'2d',ic:'GC',bg:'#0d4a42',tc:'#2dd4bf',unread:false,body:'New lecture material posted.'},
+    {from:'MIT OpenCourseWare',subject:'New lecture notes: 6.006 Algorithms',time:'3d',ic:'MT',bg:'#0d4a42',tc:'#2dd4bf',unread:false,body:'Lecture 12 notes updated.'},
+  ],
+  jobs:[
+    {from:'LinkedIn',subject:'You appeared in 14 recruiter searches this week',time:'1h',ic:'LI',bg:'#2d1a5a',tc:'#a78bfa',unread:true,body:'Your profile is getting attention.'},
+    {from:'Naukri',subject:'New match: SDE-2 at Swiggy, Bengaluru',time:'3h',ic:'NK',bg:'#2d1a5a',tc:'#a78bfa',unread:true,body:'New job match found.'},
+    {from:'Telegram Alerts',subject:'Freshers: Google internship 2026 open',time:'6h',ic:'TG',bg:'#2d1a5a',tc:'#a78bfa',unread:false,body:'Apply by March 31.'},
+    {from:'LinkedIn',subject:'Message from recruiter at Atlassian',time:'1d',ic:'LI',bg:'#2d1a5a',tc:'#a78bfa',unread:true,body:'Recruiter message received.'},
+    {from:'Indeed',subject:'5 new Backend Engineer jobs in Bengaluru',time:'2d',ic:'IN',bg:'#2d1a5a',tc:'#a78bfa',unread:false,body:'New job listings.'},
+    {from:'AngelList',subject:'Startup internship: 3 new matches',time:'2d',ic:'AL',bg:'#2d1a5a',tc:'#a78bfa',unread:true,body:'3 startups match your profile.'},
+  ],
+  personal:[
+    {from:'Mom',subject:'Flight details for Puja holidays 🎊',time:'3h',ic:'MO',bg:'#4a1a00',tc:'#fb923c',unread:true,body:'Flight booked for October 2nd.'},
+    {from:'Rahul K.',subject:"Let's catch up this weekend?",time:'5h',ic:'RK',bg:'#4a1a00',tc:'#fb923c',unread:false,body:'Dinner Saturday evening?'},
+    {from:'Priya S.',subject:'Photos from last Saturday ✨',time:'2d',ic:'PS',bg:'#4a1a00',tc:'#fb923c',unread:true,body:'Photos uploaded to Drive.'},
+    {from:'Subho',subject:'Game night this Friday?',time:'3d',ic:'SB',bg:'#4a1a00',tc:'#fb923c',unread:false,body:'Game night at 8 PM Friday.'},
+  ],
+  finance:[
+    {from:'HDFC Bank',subject:'Account statement for March 2026',time:'1d',ic:'HD',bg:'#0a2e18',tc:'#4ade80',unread:false,body:'March 2026 statement ready.'},
+    {from:'Zerodha',subject:'Portfolio up 4.2% this month',time:'1d',ic:'ZE',bg:'#0a2e18',tc:'#4ade80',unread:true,body:'Portfolio value: ₹1,24,380.'},
+    {from:'GPay',subject:'Transaction: ₹2,340 to Swiggy',time:'2d',ic:'GP',bg:'#0a2e18',tc:'#4ade80',unread:false,body:'Payment successful.'},
+    {from:'Paytm',subject:'Your bill payment was successful',time:'3d',ic:'PT',bg:'#0a2e18',tc:'#4ade80',unread:false,body:'Electricity bill ₹1,820 paid.'},
+    {from:'SBI',subject:'FD maturity reminder — April 20',time:'4d',ic:'SB',bg:'#0a2e18',tc:'#4ade80',unread:true,body:'FD matures April 20, 2026.'},
+    {from:'Groww',subject:'SIP debited: ₹5,000',time:'5d',ic:'GW',bg:'#0a2e18',tc:'#4ade80',unread:false,body:'SIP invested in Axis Bluechip.'},
+  ]
+};
+
+const spamData=[
+  {from:'lucky-winner@promo99.xyz',subject:'You won $5,000! Claim now',type:'Phishing',conf:97,rate:98,impact:'Critical',impactDetail:'Credential + financial theft'},
+  {from:'noreply@bankverify.tk',subject:'URGENT: Verify your bank account',type:'Impersonation',conf:94,rate:91,impact:'Critical',impactDetail:'Financial fraud, identity theft'},
+  {from:'deals@megastore-flash.net',subject:'Flash sale 90% off everything today',type:'Promo spam',conf:78,rate:72,impact:'Low',impactDetail:'Unsolicited advertising'},
+  {from:'admin@account-update.co',subject:'Your account will be suspended in 24h',type:'Phishing',conf:96,rate:95,impact:'High',impactDetail:'Account takeover attempt'},
+  {from:'info@healthcure-pills.shop',subject:'Lose 20kg in 7 days — doctor approved',type:'Health fraud',conf:88,rate:85,impact:'Medium',impactDetail:'Financial scam, fake product'},
+  {from:'support@payp4l-secure.com',subject:'Action required: Unusual sign-in',type:'Impersonation',conf:99,rate:98,impact:'Critical',impactDetail:'PayPal credential theft'},
+  {from:'notify@free-iphone16.win',subject:'Congratulations! You are selected for iPhone 16',type:'Phishing',conf:99,rate:99,impact:'Critical',impactDetail:'Personal data harvesting'},
+  {from:'newsletter@bulk-mailer.ru',subject:'Exclusive offer inside — do not delete',type:'Promo spam',conf:65,rate:60,impact:'Low',impactDetail:'Unsolicited bulk email'},
+  {from:'hr@fake-jobs-abroad.biz',subject:'Offer letter enclosed — ₹5 lakh/month',type:'Job scam',conf:92,rate:90,impact:'High',impactDetail:'Advance fee fraud'},
+];
+
+const deadlines=[
+  {title:'Linear Algebra Problem Set 4',src:'Google Classroom',days:2,urgent:true,course:'Mathematics III'},
+  {title:'NPTEL Week 5 Quiz',src:'NPTEL Platform',days:4,urgent:false,course:'Data Structures & Algorithms'},
+  {title:'Peer Review Submission',src:'Coursera',days:6,urgent:false,course:'Machine Learning Specialization'},
+];
+
+function riskColor(v) {
+  if(v>=90) return {bg:'#4a1010',tc:'#f87171',bar:'#f87171',label:'Critical'};
+  if(v>=75) return {bg:'#4a2d00',tc:'#f59e0b',bar:'#f59e0b',label:'High'};
+  if(v>=55) return {bg:'#3a2800',tc:'#fb923c',bar:'#fb923c',label:'Medium'};
+  return {bg:'#0a2e18',tc:'#4ade80',bar:'#4ade80',label:'Low'};
+}
+
+function emailRows(list, max) {
+  return (max ? list.slice(0,max) : list).map(e=>`
+  <div class="email-row" onclick="showToast('Opening: '+\`${e.subject.substring(0,45)}\`+'...','📬',2500)">
+    ${e.unread?'<div style="width:6px;height:6px;border-radius:50%;background:var(--blue);flex-shrink:0;margin-right:-2px"></div>':'<div style="width:6px;flex-shrink:0;margin-right:-2px"></div>'}
+    <div class="email-avatar" style="background:${e.bg};color:${e.tc}">${e.ic}</div>
+    <div class="email-body">
+      <div class="email-from">${e.from}</div>
+      <div class="email-subject">${e.subject}</div>
+    </div>
+    <div class="email-meta">
+      <div class="email-time">${e.time}</div>
+      ${e.unread?'<div class="unread-pip"></div>':''}
+    </div>
+  </div>`).join('');
+}
+
+function makeChart(id, type, data, options) {
+  const el = document.getElementById(id);
+  if(!el) return;
+  charts.push(new Chart(el, {type, data, options: {responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},...options}}));
+}
+
+function renderOverview(main) {
+  main.innerHTML = `
+  <div class="page-header"><div class="page-title">Overview</div><div class="page-sub">All classified emails across your connected accounts · Last sync: just now</div></div>
+  <div class="stats-grid">
+    <div class="stat-card" style="--accent:var(--blue)"><div class="stat-label">Total emails</div><div class="stat-num">1,284</div><div class="stat-sub" style="color:var(--teal)">↑ 38 new today</div></div>
+    <div class="stat-card" style="--accent:var(--red)"><div class="stat-label">Spam blocked</div><div class="stat-num">12</div><div class="stat-sub" style="color:var(--red)">3 critical threats</div></div>
+    <div class="stat-card" style="--accent:var(--amber)"><div class="stat-label">Deadlines</div><div class="stat-num">3</div><div class="stat-sub" style="color:var(--amber)">1 due in 2 days ⚠️</div></div>
+    <div class="stat-card" style="--accent:var(--purple)"><div class="stat-label">Unread</div><div class="stat-num">47</div><div class="stat-sub" style="color:var(--text2)">across all panels</div></div>
+  </div>
+  <div class="chart-grid">
+    <div class="chart-card">
+      <div class="chart-title">Category breakdown</div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#2dd4bf"></div>Academic 26%</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#a78bfa"></div>Jobs 17%</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#fb923c"></div>Personal 32%</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#f87171"></div>Spam 25%</div>
+      </div>
+      <div style="position:relative;height:170px"><canvas id="ch-donut" role="img" aria-label="Email category distribution"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Volume — last 7 days</div>
+      <div class="chart-sub">Daily incoming emails by category</div>
+      <div style="position:relative;height:190px"><canvas id="ch-bar" role="img" aria-label="Weekly email volume"></canvas></div>
+    </div>
+  </div>
+  <div class="panels-grid">
+    <div class="panel">
+      <div class="panel-hd"><div class="panel-title"><span class="panel-tag" style="background:#0d4a42;color:#2dd4bf">Academic</span>Recent</div><span class="view-all" onclick="switchTab('academy')">View all →</span></div>
+      ${emailRows(allEmails.academy,3)}
+    </div>
+    <div class="panel">
+      <div class="panel-hd"><div class="panel-title"><span class="panel-tag" style="background:#2d1a5a;color:#a78bfa">Jobs</span>Recent</div><span class="view-all" onclick="switchTab('jobs')">View all →</span></div>
+      ${emailRows(allEmails.jobs,3)}
+    </div>
+  </div>
+  <div class="panels-grid">
+    <div class="panel">
+      <div class="panel-hd"><div class="panel-title"><span class="panel-tag" style="background:#4a1010;color:#f87171">⚠️ Spam</span>Latest</div><span class="view-all" onclick="switchTab('spam')">View all →</span></div>
+      ${spamData.slice(0,3).map(s=>{const rc=riskColor(s.conf);return`<div class="email-row" onclick="switchTab('spam')"><div class="email-avatar" style="background:${rc.bg};color:${rc.tc}">⚠</div><div class="email-body"><div class="email-from" style="color:${rc.tc}">${s.from}</div><div class="email-subject">${s.subject}</div></div><span style="font-size:9px;font-weight:700;padding:2px 6px;border-radius:4px;background:${rc.bg};color:${rc.tc}">${s.conf}%</span></div>`}).join('')}
+    </div>
+    <div class="panel">
+      <div class="panel-hd"><div class="panel-title"><span class="panel-tag" style="background:#4a2d00;color:#f59e0b">⏰ Deadlines</span>Urgent</div><span class="view-all" onclick="switchTab('deadlines')">View all →</span></div>
+      ${deadlines.map(dl=>{const c=dl.days<=2?{bg:'#4a1010',tc:'#f87171'}:dl.days<=4?{bg:'#4a2d00',tc:'#f59e0b'}:{bg:'#0d4a42',tc:'#2dd4bf'};return`<div class="dl-row" onclick="switchTab('deadlines')"><div class="dl-days" style="background:${c.bg}"><div class="dl-num" style="color:${c.tc}">${dl.days}</div><div class="dl-unit" style="color:${c.tc}">days</div></div><div class="dl-body"><div class="dl-title">${dl.title}</div><div class="dl-src">${dl.src}</div></div></div>`}).join('')}
+    </div>
+  </div>`;
+  setTimeout(()=>{
+    makeChart('ch-donut','doughnut',{labels:['Academic','Jobs','Personal','Spam'],datasets:[{data:[26,17,32,25],backgroundColor:['#2dd4bf','#a78bfa','#fb923c','#f87171'],borderWidth:2,borderColor:'transparent',hoverOffset:4}]},{cutout:'70%'});
+    makeChart('ch-bar','bar',{labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],datasets:[{label:'Academic',data:[8,12,6,14,10,3,7],backgroundColor:'#2dd4bf',stack:'s',borderRadius:4},{label:'Jobs',data:[5,8,4,9,6,2,4],backgroundColor:'#a78bfa',stack:'s',borderRadius:4},{label:'Personal',data:[12,18,10,22,16,8,12],backgroundColor:'#fb923c',stack:'s',borderRadius:4}]},{scales:{x:{stacked:true,grid:{display:false},ticks:{color:'#5a5a72',font:{size:10},autoSkip:false}},y:{stacked:true,grid:{color:'rgba(255,255,255,.06)'},ticks:{color:'#5a5a72',font:{size:10}}}}});
+  },80);
+}
+
+function renderAcademy(main) {
+  main.innerHTML = `
+  <div class="page-header"><div class="page-title">Academic</div><div class="page-sub">Google Classroom, NPTEL, Udemy, Coursera and more</div></div>
+  <div class="chart-grid">
+    <div class="chart-card">
+      <div class="chart-title">Platform breakdown</div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#2dd4bf"></div>Google Classroom</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#a78bfa"></div>NPTEL</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#f59e0b"></div>Udemy</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#4ade80"></div>Coursera</div>
+      </div>
+      <div style="position:relative;height:160px"><canvas id="ch-acad" role="img" aria-label="Academic platform distribution"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Assignment deadlines</div>
+      <div style="position:relative;height:180px"><canvas id="ch-dl" role="img" aria-label="Deadline countdown"></canvas></div>
+    </div>
+  </div>
+  <div class="full-panel">
+    <div class="panel-hd"><div class="panel-title">All academic emails <span style="color:var(--text3);font-size:11px;font-weight:400">${allEmails.academy.length} emails</span></div><span style="font-size:10px;color:var(--teal);display:flex;align-items:center;gap:4px"><div class="sound-pulse"></div>Deadline alerts on</span></div>
+    <div class="scrollable-email-list">${emailRows(allEmails.academy)}</div>
+  </div>`;
+  setTimeout(()=>{
+    makeChart('ch-acad','doughnut',{labels:['Classroom','NPTEL','Udemy','Coursera','Other'],datasets:[{data:[40,25,18,12,5],backgroundColor:['#2dd4bf','#a78bfa','#f59e0b','#4ade80','#5a5a72'],borderWidth:2,borderColor:'transparent'}]},{cutout:'65%'});
+    makeChart('ch-dl','bar',{labels:['Linear Algebra','NPTEL Quiz','Peer Review'],datasets:[{label:'Days',data:[2,4,6],backgroundColor:['#f87171','#f59e0b','#2dd4bf'],borderRadius:6}]},{indexAxis:'y',scales:{x:{max:10,grid:{color:'rgba(255,255,255,.06)'},ticks:{color:'#5a5a72',font:{size:10},stepSize:2}},y:{grid:{display:false},ticks:{color:'#5a5a72',font:{size:10}}}}});
+  },80);
+}
+
+function renderJobs(main) {
+  main.innerHTML = `
+  <div class="page-header"><div class="page-title">Jobs & career</div><div class="page-sub">LinkedIn, Naukri, Indeed, Telegram job channels</div></div>
+  <div class="chart-grid">
+    <div class="chart-card">
+      <div class="chart-title">Source distribution</div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#a78bfa"></div>LinkedIn 45%</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#4f8ef7"></div>Naukri 25%</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#2dd4bf"></div>Indeed 18%</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#f59e0b"></div>Other 12%</div>
+      </div>
+      <div style="position:relative;height:160px"><canvas id="ch-jobs" role="img" aria-label="Job source distribution"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Job types</div>
+      <div style="position:relative;height:180px"><canvas id="ch-jobtypes" role="img" aria-label="Job types bar chart"></canvas></div>
+    </div>
+  </div>
+  <div class="full-panel">
+    <div class="panel-hd"><div class="panel-title">All job emails <span style="color:var(--text3);font-size:11px;font-weight:400">${allEmails.jobs.length} emails</span></div></div>
+    <div class="scrollable-email-list">${emailRows(allEmails.jobs)}</div>
+  </div>`;
+  setTimeout(()=>{
+    makeChart('ch-jobs','doughnut',{labels:['LinkedIn','Naukri','Indeed','Other'],datasets:[{data:[45,25,18,12],backgroundColor:['#a78bfa','#4f8ef7','#2dd4bf','#f59e0b'],borderWidth:2,borderColor:'transparent'}]},{cutout:'65%'});
+    makeChart('ch-jobtypes','bar',{labels:['SDE','Data Science','DevOps','Internship','Other'],datasets:[{label:'Emails',data:[4,2,1,3,2],backgroundColor:['#a78bfa','#4f8ef7','#2dd4bf','#f59e0b','#5a5a72'],borderRadius:5}]},{indexAxis:'y',scales:{x:{grid:{color:'rgba(255,255,255,.06)'},ticks:{color:'#5a5a72',font:{size:10}}},y:{grid:{display:false},ticks:{color:'#5a5a72',font:{size:10}}}}});
+  },80);
+}
+
+function renderPersonal(main) {
+  main.innerHTML = `
+  <div class="page-header"><div class="page-title">Personal</div><div class="page-sub">Messages from family, friends, and personal contacts</div></div>
+  <div class="full-panel">
+    <div class="panel-hd"><div class="panel-title">All personal emails <span style="color:var(--text3);font-size:11px;font-weight:400">${allEmails.personal.length} emails</span></div></div>
+    <div class="scrollable-email-list">${emailRows(allEmails.personal)}</div>
+  </div>`;
+}
+
+function renderFinance(main) {
+  main.innerHTML = `
+  <div class="page-header"><div class="page-title">Finance</div><div class="page-sub">Bank statements, transactions, investments</div></div>
+  <div class="chart-grid">
+    <div class="chart-card">
+      <div class="chart-title">Finance email types</div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#4ade80"></div>Transactions 40%</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#2dd4bf"></div>Statements 25%</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#a78bfa"></div>Investments 25%</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#f59e0b"></div>Reminders 10%</div>
+      </div>
+      <div style="position:relative;height:160px"><canvas id="ch-fin" role="img" aria-label="Finance email type distribution"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Monthly spend detected</div>
+      <div style="position:relative;height:180px"><canvas id="ch-spend" role="img" aria-label="Monthly spend bar chart"></canvas></div>
+    </div>
+  </div>
+  <div class="full-panel">
+    <div class="panel-hd"><div class="panel-title">All finance emails <span style="color:var(--text3);font-size:11px;font-weight:400">${allEmails.finance.length} emails</span></div></div>
+    <div class="scrollable-email-list">${emailRows(allEmails.finance)}</div>
+  </div>`;
+  setTimeout(()=>{
+    makeChart('ch-fin','doughnut',{labels:['Transactions','Statements','Investments','Reminders'],datasets:[{data:[40,25,25,10],backgroundColor:['#4ade80','#2dd4bf','#a78bfa','#f59e0b'],borderWidth:2,borderColor:'transparent'}]},{cutout:'65%'});
+    makeChart('ch-spend','bar',{labels:['Jan','Feb','Mar','Apr'],datasets:[{label:'Spend (₹)',data:[8200,11400,9800,7600],backgroundColor:'#4ade80',borderRadius:6}]},{scales:{x:{grid:{display:false},ticks:{color:'#5a5a72',font:{size:10},autoSkip:false}},y:{grid:{color:'rgba(255,255,255,.06)'},ticks:{color:'#5a5a72',font:{size:10}}}}});
+  },80);
+}
+
+function renderSpam(main) {
+  main.innerHTML = `
+  <div class="page-header"><div class="page-title">Spam Shield</div><div class="page-sub">AI-powered spam detection · confidence scores · impact analysis</div></div>
+  <div class="stats-grid">
+    <div class="stat-card" style="--accent:var(--red)"><div class="stat-label">Spam blocked</div><div class="stat-num">${spamData.length}</div><div class="stat-sub" style="color:var(--red)">4 critical</div></div>
+    <div class="stat-card" style="--accent:var(--amber)"><div class="stat-label">Avg confidence</div><div class="stat-num">${Math.round(spamData.reduce((a,s)=>a+s.conf,0)/spamData.length)}%</div><div class="stat-sub" style="color:var(--teal)">very high accuracy</div></div>
+    <div class="stat-card" style="--accent:var(--purple)"><div class="stat-label">Phishing attempts</div><div class="stat-num">4</div><div class="stat-sub" style="color:var(--red)">do not click links</div></div>
+    <div class="stat-card" style="--accent:var(--teal)"><div class="stat-label">False positives</div><div class="stat-num">1</div><div class="stat-sub" style="color:var(--teal)">≈ 0.08% error rate</div></div>
+  </div>
+  <div class="chart-grid">
+    <div class="chart-card">
+      <div class="chart-title">Spam by type</div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#f87171"></div>Phishing</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#f59e0b"></div>Impersonation</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#fb923c"></div>Promo spam</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#a78bfa"></div>Other</div>
+      </div>
+      <div style="position:relative;height:160px"><canvas id="ch-spam-type" role="img" aria-label="Spam type distribution"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Confidence score bands</div>
+      <div style="position:relative;height:180px"><canvas id="ch-spam-conf" role="img" aria-label="Spam confidence distribution"></canvas></div>
+    </div>
+  </div>
+  <div class="full-panel">
+    <div class="panel-hd"><div class="panel-title">All flagged emails</div><div style="font-size:10px;color:var(--red);font-weight:600">⚠ Do not click any links</div></div>
+    <div class="spam-grid">
+      ${spamData.map(s=>{const rc=riskColor(s.conf);return`
+      <div class="spam-item" onclick="showToast('Blocked: ${s.type} — '+\`${s.from.substring(0,22)}\`,'⚠️')">
+        <div class="spam-from">${s.from}</div>
+        <div class="spam-subj">${s.subject}</div>
+        <div class="risk-row"><span>Confidence</span><span style="font-weight:600;color:${rc.tc}">${s.conf}%</span></div>
+        <div class="risk-bar-bg"><div class="risk-fill" style="width:${s.conf}%;background:${rc.bar}"></div></div>
+        <div class="risk-row"><span>Spam rate</span><span style="font-weight:600">${s.rate}%</span></div>
+        <div class="risk-bar-bg"><div class="risk-fill" style="width:${s.rate}%;background:${rc.bar};opacity:.6"></div></div>
+        <div class="spam-tags">
+          <span class="stag" style="background:${rc.bg};color:${rc.tc}">${s.type}</span>
+          <span class="stag" style="background:${rc.bg};color:${rc.tc}">${rc.label}</span>
+        </div>
+        <div class="impact-row" style="color:${rc.tc}">⚡ ${s.impactDetail}</div>
+      </div>`}).join('')}
+    </div>
+  </div>`;
+  setTimeout(()=>{
+    makeChart('ch-spam-type','doughnut',{labels:['Phishing','Impersonation','Promo','Job scam','Other'],datasets:[{data:[3,2,2,1,1],backgroundColor:['#f87171','#f59e0b','#fb923c','#a78bfa','#5a5a72'],borderWidth:2,borderColor:'transparent'}]},{cutout:'65%'});
+    makeChart('ch-spam-conf','bar',{labels:['60-70%','70-80%','80-90%','90-100%'],datasets:[{label:'Emails',data:[1,2,2,4],backgroundColor:['#f59e0b','#fb923c','#f87171','#dc2626'],borderRadius:6}]},{scales:{x:{grid:{display:false},ticks:{color:'#5a5a72',font:{size:10},autoSkip:false}},y:{grid:{color:'rgba(255,255,255,.06)'},ticks:{color:'#5a5a72',font:{size:10}}}}});
+  },80);
+}
+
+function renderDeadlines(main) {
+  main.innerHTML = `
+  <div class="page-header"><div class="page-title">Deadline tracker</div><div class="page-sub">Auto-detected from academic emails · sound alerts enabled</div></div>
+  <div class="chart-grid">
+    <div class="chart-card">
+      <div class="chart-title">Deadline countdown</div>
+      <div style="position:relative;height:180px"><canvas id="ch-dld" role="img" aria-label="Deadline countdown chart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">Workload pressure this week</div>
+      <div style="position:relative;height:180px"><canvas id="ch-pressure" role="img" aria-label="Workload pressure by day"></canvas></div>
+    </div>
+  </div>
+  <div class="full-panel">
+    <div class="panel-hd"><div class="panel-title">Active deadlines <span style="color:var(--text3);font-size:11px;font-weight:400">${deadlines.length} tasks</span></div><span style="font-size:10px;color:var(--teal);display:flex;align-items:center;gap:4px"><div class="sound-pulse"></div>Sound on</span></div>
+    ${deadlines.map(dl=>{
+      const c=dl.days<=2?{bg:'#4a1010',tc:'#f87171',badge:'Due soon'}:dl.days<=4?{bg:'#4a2d00',tc:'#f59e0b',badge:'Coming up'}:{bg:'#0d4a42',tc:'#2dd4bf',badge:'Upcoming'};
+      return`<div class="dl-row" onclick="playUrgentChime();showToast('${dl.urgent?'⚠️ URGENT — ':''}${dl.title} — ${dl.days} days left!','⏰',5000)">
+        <div class="dl-days" style="background:${c.bg}"><div class="dl-num" style="color:${c.tc}">${dl.days}</div><div class="dl-unit" style="color:${c.tc}">days</div></div>
+        <div class="dl-body"><div class="dl-title">${dl.title}</div><div class="dl-src">${dl.src} · ${dl.course}</div></div>
+        <span class="dl-badge" style="background:${c.bg};color:${c.tc}">${c.badge}</span>
+      </div>`;
+    }).join('')}
+  </div>`;
+  setTimeout(()=>{
+    makeChart('ch-dld','bar',{labels:['Linear Algebra PS4','NPTEL Week 5 Quiz','Peer Review'],datasets:[{label:'Days left',data:[2,4,6],backgroundColor:['#f87171','#f59e0b','#2dd4bf'],borderRadius:6}]},{indexAxis:'y',scales:{x:{max:10,grid:{color:'rgba(255,255,255,.06)'},ticks:{color:'#5a5a72',font:{size:10},stepSize:2}},y:{grid:{display:false},ticks:{color:'#5a5a72',font:{size:10}}}}});
+    makeChart('ch-pressure','bar',{labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],datasets:[{label:'Pressure',data:[3,5,2,8,6,1,1],backgroundColor:['#f87171','#f59e0b','#fb923c','#f87171','#f59e0b','#4ade80','#4ade80'],borderRadius:5}]},{scales:{x:{grid:{display:false},ticks:{color:'#5a5a72',font:{size:10},autoSkip:false}},y:{grid:{color:'rgba(255,255,255,.06)'},ticks:{color:'#5a5a72',font:{size:10}}}}});
+  },80);
+  if(deadlines.some(d=>d.days<=2)) {
+    setTimeout(()=>{ playUrgentChime(); showToast('⚠️ Linear Algebra PS4 is due in 2 days!','⏰',6000); },700);
+  }
+}
+
+function renderClassify(main) {
+  main.innerHTML = `
+  <div class="page-header"><div class="page-title">AI Email Classifier</div><div class="page-sub">Paste any email — Claude AI classifies, summarizes, and assesses spam risk in real time</div></div>
+  <div class="ai-box">
+    <div class="ai-box-title"><span style="background:linear-gradient(135deg,#4f8ef7,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent">✦ Claude AI</span> Email analyzer</div>
+    <div class="ai-box-sub">Paste email content below. Claude identifies: category, sender intent, spam risk, deadlines, and recommended action.</div>
+    <textarea class="ai-textarea" id="email-input" style="margin-bottom:12px" placeholder="Paste email content here...&#10;&#10;Example:&#10;From: noreply@classroom.google.com&#10;Subject: Assignment due: Linear Algebra PS4&#10;&#10;Your assignment is due in 2 days. Please submit via Google Classroom."></textarea>
+    <div style="display:flex;gap:10px;align-items:center;margin-bottom:14px">
+      <button class="ai-btn" id="classify-btn" onclick="classifyEmail()">✦ Analyze with Claude</button>
+      <button class="ai-btn" style="background:var(--bg3);color:var(--text2);border:1px solid var(--border)" onclick="fillSample()">Load sample email</button>
+      <span id="classify-status" style="font-size:11px;color:var(--text3)"></span>
+    </div>
+    <div class="ai-result" id="classify-result">Analysis will appear here after you click "Analyze with Claude".</div>
+  </div>
+  <div class="full-panel" style="padding:16px">
+    <div style="font-size:13px;font-weight:500;color:var(--text);margin-bottom:8px">How it works</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+      ${[{icon:'📨',title:'Input',desc:'Paste raw email text'},{icon:'✦',title:'Claude AI',desc:'Analyzes content & sender'},{icon:'🗂',title:'Category',desc:'Academic / Job / Spam / More'},{icon:'⚡',title:'Action',desc:'Deadlines, risk, next step'}].map(s=>`<div style="background:var(--bg3);border-radius:8px;padding:12px"><div style="font-size:18px;margin-bottom:6px">${s.icon}</div><div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:3px">${s.title}</div><div style="font-size:11px;color:var(--text2)">${s.desc}</div></div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function fillSample() {
+  document.getElementById('email-input').value = `From: no-reply@classroom.google.com
+To: parvinrumi2006@gmail.com
+Subject: Assignment due: Linear Algebra Problem Set 4
+
+Hi Aritra,
+
+This is a reminder that your assignment "Linear Algebra Problem Set 4" for the course MATH301 is due on April 14, 2026 at 11:59 PM.
+
+Please submit your work through Google Classroom before the deadline. Late submissions may not be accepted.
+
+Good luck!
+— Google Classroom Team`;
+}
+
+async function classifyEmail() {
+  const input = document.getElementById('email-input').value.trim();
+  if(!input) { showToast('Please paste an email first','⚠️'); return; }
+  const btn = document.getElementById('classify-btn');
+  const status = document.getElementById('classify-status');
+  const result = document.getElementById('classify-result');
+  btn.disabled = true;
+  status.innerHTML = '<span class="loading"><span></span><span></span><span></span></span> Analyzing...';
+  result.innerHTML = '<span class="loading"><span></span><span></span><span></span></span> Claude is reading the email...';
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{
+          role: 'user',
+          content: `Analyze this email and respond ONLY with a JSON object (no markdown, no backticks, raw JSON):
+{"category":"Academic|Jobs|Personal|Finance|Spam|Other","subcategory":"specific type","sender_intent":"1 sentence","spam_score":0,"spam_risk":"None|Low|Medium|High|Critical","has_deadline":false,"deadline_text":null,"summary":"2-3 sentences","recommended_action":"what to do","priority":"Low|Medium|High|Urgent"}
+
+Email:
+${input}`
+        }]
+      })
+    });
+    const data = await res.json();
+    const text = data.content?.map(i=>i.text||'').join('') || '';
+    let parsed;
+    try { parsed = JSON.parse(text.replace(/```json|```/g,'').trim()); } catch(e) { result.textContent = text; btn.disabled=false; status.textContent=''; return; }
+    const catColor = {Academic:'#0d4a42;color:#2dd4bf',Jobs:'#2d1a5a;color:#a78bfa',Personal:'#4a1a00;color:#fb923c',Finance:'#0a2e18;color:#4ade80',Spam:'#4a1010;color:#f87171',Other:'#252533;color:#9898b0'}[parsed.category]||'#252533;color:#9898b0';
+    const priColor = {Urgent:'#f87171',High:'#f59e0b',Medium:'#a78bfa',Low:'#4ade80'}[parsed.priority]||'#9898b0';
+    const spamBar = `<div style="margin:4px 0 2px;height:3px;background:var(--bg4);border-radius:2px;overflow:hidden"><div style="height:3px;width:${parsed.spam_score}%;background:${parsed.spam_score>70?'#f87171':parsed.spam_score>40?'#f59e0b':'#4ade80'};border-radius:2px"></div></div>`;
+    result.innerHTML = `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+      <span style="background:${catColor.split(';')[0].split(':')[1]};color:${catColor.split(';')[1].split(':')[1]};padding:3px 9px;border-radius:5px;font-size:10px;font-weight:700;text-transform:uppercase">${parsed.category}</span>
+      <span style="background:var(--bg4);color:var(--text2);padding:3px 9px;border-radius:5px;font-size:10px">${parsed.subcategory}</span>
+      <span style="color:${priColor};font-size:10px;font-weight:700;padding:3px 9px;border-radius:5px;background:var(--bg4)">${parsed.priority} priority</span>
+    </div>
+    <div style="margin-bottom:8px;font-size:12px;color:var(--text)">${parsed.summary}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11px">
+      <div style="background:var(--bg4);padding:8px;border-radius:6px"><div style="color:var(--text3);margin-bottom:2px">Sender intent</div><div style="color:var(--text2)">${parsed.sender_intent}</div></div>
+      <div style="background:var(--bg4);padding:8px;border-radius:6px"><div style="color:var(--text3);margin-bottom:2px">Spam score · ${parsed.spam_risk} risk</div>${spamBar}<div style="color:var(--text2)">${parsed.spam_score}/100</div></div>
+      ${parsed.has_deadline?`<div style="background:var(--bg4);padding:8px;border-radius:6px"><div style="color:var(--amber);margin-bottom:2px;font-weight:600">⏰ Deadline detected</div><div style="color:var(--text2)">${parsed.deadline_text}</div></div>`:''}
+      <div style="background:var(--bg4);padding:8px;border-radius:6px"><div style="color:var(--text3);margin-bottom:2px">Recommended action</div><div style="color:var(--teal);font-weight:500">${parsed.recommended_action}</div></div>
+    </div>`;
+    playNotifChime();
+    showToast('Classified as '+parsed.category+' · '+parsed.priority+' priority','✦',3000);
+  } catch(e) { result.textContent = 'Error contacting Claude API. Check your network and try again.'; }
+  btn.disabled = false; status.textContent = '';
+}
+
+function handleSearch(val) {
+  if(!val.trim()) return;
+  const all = [...Object.values(allEmails).flat()];
+  const matches = all.filter(e => e.from.toLowerCase().includes(val.toLowerCase()) || e.subject.toLowerCase().includes(val.toLowerCase()));
+  if(!matches.length) { showToast('No emails found for "'+val+'"','🔍',2000); return; }
+  const main = document.getElementById('main');
+  destroyCharts();
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  main.innerHTML = `<div class="page-header"><div class="page-title">Search results</div><div class="page-sub">${matches.length} emails found for "${val}"</div></div><div class="full-panel"><div class="panel-hd"><div class="panel-title">Results</div></div><div class="scrollable-email-list">${emailRows(matches)}</div></div>`;
+}
+
+renderOverview(document.getElementById('main'));
+setTimeout(()=>{ playUrgentChime(); showToast('⚠️ Linear Algebra PS4 due in 2 days — check Deadlines!','⏰',6000); }, 1200);
+</script>
+</body>
+</html>
